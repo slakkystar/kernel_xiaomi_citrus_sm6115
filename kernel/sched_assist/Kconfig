@@ -15,3 +15,18 @@ config OPLUS_FEATURE_SCHED_ASSIST
 
 	  This is the main switch for the sched_assist options. If
 	  unsure, say N.
+
+config OPLUS_UX_IM_FLAG
+	bool "config ux im_flag"
+	depends on OPLUS_FEATURE_SCHED_ASSIST
+	default n
+	help
+	  Export the im_flag and im_flag_app proc nodes so userspace can
+	  mark a thread with an Oplus IM flag. Flags identify special
+	  roles such as audio, SurfaceFlinger, camera server, launcher
+	  render and the system_server lock owner. The flag is stored in
+	  task->ux_im_flag and is used by the audio, camera and locking
+	  policies.
+
+	  Without this option the IM flag proc nodes and helpers are not
+	  built.
