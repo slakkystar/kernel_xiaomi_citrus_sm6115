@@ -4120,6 +4120,9 @@ void scheduler_tick(void)
 	rq_unlock(rq, &rf);
 #endif
 
+#if defined(CONFIG_OPLUS_FEATURE_SCHED_ASSIST) && defined(CONFIG_OPLUS_FEATURE_SCHED_SPREAD)
+	update_rq_nr_imbalance(cpu);
+#endif
 }
 
 #ifdef CONFIG_NO_HZ_FULL

@@ -30,3 +30,17 @@ config OPLUS_UX_IM_FLAG
 
 	  Without this option the IM flag proc nodes and helpers are not
 	  built.
+
+config OPLUS_FEATURE_SCHED_SPREAD
+	bool "sched_spread"
+	depends on OPLUS_FEATURE_SCHED_ASSIST
+	default n
+	help
+	  Enable uifirst 5.0 task spreading. The scheduler counts
+	  runnable UX, top, foreground and background tasks per CPU
+	  and, when a CPU is crowded, moves tasks to the least-loaded
+	  suitable CPU. Launch and animation scenes force spreading,
+	  and the background time slice is reduced to improve
+	  responsiveness.
+
+	  This is used together with OPLUS_FEATURE_SCHED_ASSIST.

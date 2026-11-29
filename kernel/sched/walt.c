@@ -1893,6 +1893,11 @@ static void update_history(struct rq *rq, struct task_struct *p,
 			p->unfilter = max_t(int, 0,
 				p->unfilter - p->ravg.last_win_size);
 done:
+#if defined(CONFIG_OPLUS_FEATURE_SCHED_ASSIST) && defined(CONFIG_OPLUS_FEATURE_SCHED_SPREAD)
+	if (p == rq->curr && p == current && event != PUT_PREV_TASK &&
+	    p->sched_class == &fair_sched_class && p->ld_flag)
+		update_load_flag(p, rq);
+#endif
 	trace_sched_update_history(rq, p, runtime, samples, event);
 }
 
