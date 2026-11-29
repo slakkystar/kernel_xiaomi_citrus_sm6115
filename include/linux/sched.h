@@ -32,6 +32,10 @@
 #include <linux/rseq.h>
 #include <linux/android_kabi.h>
 
+#ifdef CONFIG_OPLUS_JANK_INFO
+#include <linux/healthinfo/jank_monitor.h>
+#endif
+
 /* task_struct member predeclarations (sorted alphabetically): */
 struct audit_context;
 struct backing_dev_info;
@@ -1553,6 +1557,16 @@ struct task_struct {
 	int				ld_flag;
 #endif
 #endif /* CONFIG_OPLUS_FEATURE_SCHED_ASSIST */
+#ifdef CONFIG_OPLUS_JANK_INFO
+	int				jank_trace;
+	struct jank_monitor_info	jank_info;
+	unsigned			in_mutex:1;
+	unsigned			in_downread:1;
+	unsigned			in_downwrite:1;
+	unsigned			in_futex:1;
+	unsigned			in_binder:1;
+	unsigned			in_epoll:1;
+#endif
 #ifdef CONFIG_ANDROID_SIMPLE_LMK
 	struct task_struct		*simple_lmk_next;
 #endif

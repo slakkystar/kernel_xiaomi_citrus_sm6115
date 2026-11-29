@@ -1025,7 +1025,15 @@ __mutex_lock_common(struct mutex *lock, long state, unsigned int subclass,
 		}
 
 		spin_unlock(&lock->wait_lock);
+#ifdef CONFIG_OPLUS_JANK_INFO
+		if (state & TASK_UNINTERRUPTIBLE)
+			current->in_mutex = 1;
+#endif
 		schedule_preempt_disabled();
+#ifdef CONFIG_OPLUS_JANK_INFO
+		if (state & TASK_UNINTERRUPTIBLE)
+			current->in_mutex = 0;
+#endif
 
 		first = __mutex_waiter_is_first(lock, &waiter);
 		if (first)

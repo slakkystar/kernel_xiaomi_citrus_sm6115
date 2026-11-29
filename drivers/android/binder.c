@@ -4386,7 +4386,13 @@ static int binder_wait_for_work(struct binder_thread *thread,
 				 &proc->waiting_threads);
 #endif
 		binder_inner_proc_unlock(proc);
+#ifdef CONFIG_OPLUS_JANK_INFO
+		current->in_binder = 1;
+#endif
 		schedule();
+#ifdef CONFIG_OPLUS_JANK_INFO
+		current->in_binder = 0;
+#endif
 		binder_inner_proc_lock(proc);
 		list_del_init(&thread->waiting_thread_node);
 		if (signal_pending(current)) {

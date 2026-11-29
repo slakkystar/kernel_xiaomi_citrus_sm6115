@@ -108,6 +108,9 @@
 #ifdef CONFIG_OPLUS_FEATURE_SCHED_ASSIST
 #include <linux/sched_assist/sched_assist_fork.h>
 #endif
+#ifdef CONFIG_OPLUS_JANK_INFO
+#include <linux/healthinfo/jank_monitor.h>
+#endif
 
 #define CREATE_TRACE_POINTS
 #include <trace/events/task.h>
@@ -1988,6 +1991,10 @@ static __latent_entropy struct task_struct *copy_process(
 #endif
 #ifdef CONFIG_OPLUS_FEATURE_SCHED_ASSIST
 	init_task_ux_info(p);
+#endif
+#ifdef CONFIG_OPLUS_JANK_INFO
+	p->jank_trace = 0;
+	memset(&p->jank_info, 0, sizeof(struct jank_monitor_info));
 #endif
 
 	/* Perform scheduler related setup. Assign this task to a CPU. */
