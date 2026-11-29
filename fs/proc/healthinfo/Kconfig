@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# Copyright (C) 2020 Oplus. All rights reserved.
+
+config FG_TASK_UID
+	bool "Enable /proc/fg_info/ if EXPERT"
+	depends on OPLUS_KERNEL
+	default n
+	help
+	  Expose the current foreground task UID through
+	  /proc/fg_info/fg_uids. The node is writable and notifies the
+	  top-app change notifier when a new UID is set.
+
+config OPLUS_JANK_INFO
+	bool "Enable /proc/<pid>/jank_info if EXPERT"
+	depends on OPLUS_KERNEL
+	default n
+	help
+	  Expose per-task scheduler jank statistics through
+	  /proc/<pid>/jank_info. The node reports time spent runnable,
+	  in D/S state, I/O wait, binder, futex and epoll, plus
+	  big/LTT core residency.
