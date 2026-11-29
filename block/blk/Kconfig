@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# Copyright (C) 2024 Oplus. All rights reserved.
+
+config OPLUS_BLK_MONITOR
+	bool "Oplus block layer latency monitor"
+	depends on OPLUS_KERNEL
+	depends on BLOCK
+	depends on OPLUS_HEALTHINFO
+	default n
+	help
+	  Monitor block request latency through the block-layer insert,
+	  issue and completion tracepoints.  Queue-to-insert (Q2I),
+	  insert-to-dispatch (I2D), dispatch-to-complete (D2C) and
+	  queue-to-complete (Q2C) times are tracked.  Requests above the
+	  low threshold are kept in a ring of recent long-wait entries
+	  with device, size and timestamp.
+
+	  Requests above the high threshold are counted and, when
+	  enabled through healthinfo, logged and reported as an OHM
+	  uevent.  Sampling is gated by the healthinfo blkmon control
+	  switch.  The high and low thresholds default to 500 ms and
+	  200 ms and are exposed as module parameters.
+
+	  Say Y here to enable block-layer latency monitoring.  If
+	  unsure, say N.
