@@ -17,6 +17,9 @@
 #include <linux/quotaops.h>
 #include <linux/backing-dev.h>
 #include "internal.h"
+#ifdef CONFIG_OPLUS_HEALTHINFO
+#include <soc/oplus/healthinfo.h>
+#endif
 
 #define VALID_FLAGS (SYNC_FILE_RANGE_WAIT_BEFORE|SYNC_FILE_RANGE_WRITE| \
 			SYNC_FILE_RANGE_WAIT_AFTER)
@@ -219,12 +222,19 @@ static int do_fsync(unsigned int fd, int datasync)
 {
 	struct fd f = fdget(fd);
 	int ret = -EBADF;
+#ifdef CONFIG_OPLUS_HEALTHINFO
+	unsigned long fsync_time = jiffies;
+#endif
 
 	if (f.file) {
 		ret = vfs_fsync(f.file, datasync);
 		fdput(f);
 		inc_syscfs(current);
 	}
+#ifdef CONFIG_OPLUS_HEALTHINFO
+	ohm_schedstats_record(OHM_SCHED_FSYNC, current,
+			jiffies_to_msecs(jiffies - fsync_time));
+#endif
 	return ret;
 }
 
