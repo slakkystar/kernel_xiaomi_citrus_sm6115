@@ -1138,6 +1138,9 @@ const char * const vmstat_text[] = {
 	"nr_zspages",
 #endif
 	"nr_free_cma",
+#ifdef CONFIG_OPLUS_HEALTHINFO
+	"nr_ioncache_pages",
+#endif
 
 	/* enum numa_stat_item counters */
 #ifdef CONFIG_NUMA

@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# Copyright (C) 2018-2021 Oplus. All rights reserved.
+
+config OPLUS_MEM_MONITOR
+	bool "Memory allocation monitor"
+	depends on OPLUS_KERNEL
+	depends on OPLUS_HEALTHINFO
+	default n
+	help
+	  Monitor long page allocation and ION buffer waits and keep
+	  per-category statistics (foreground, UX and total).
+
+	  The maximum wait, high/low latency counters and the most
+	  recent long waits are exported through the Oplus healthinfo
+	  interface.  A warning and a uevent can be triggered when a
+	  configurable threshold is exceeded.
+
+	  Say Y here to enable the memory allocation monitor.
+	  If unsure, say N.

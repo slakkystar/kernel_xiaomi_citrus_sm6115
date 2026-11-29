@@ -21,6 +21,14 @@
 #include <linux/pgtable.h>
 #include "internal.h"
 
+#ifdef CONFIG_OPLUS_HEALTHINFO
+#include <linux/healthinfo/ion.h>
+
+#ifdef CONFIG_QCOM_KGSL
+extern unsigned long gpu_total(void);
+#endif
+#endif
+
 void __attribute__((weak)) arch_report_meminfo(struct seq_file *m)
 {
 }
@@ -146,6 +154,16 @@ static int meminfo_proc_show(struct seq_file *m, void *v)
 	show_val_kb(m, "CmaTotal:       ", totalcma_pages);
 	show_val_kb(m, "CmaFree:        ",
 		    global_zone_page_state(NR_FREE_CMA_PAGES));
+#endif
+
+#ifdef CONFIG_OPLUS_HEALTHINFO
+#ifdef CONFIG_ION
+	show_val_kb(m, "IonTotalCache:   ", global_zone_page_state(NR_IONCACHE_PAGES));
+	show_val_kb(m, "IonTotalUsed:   ", ion_total() >> PAGE_SHIFT);
+#endif
+#ifdef CONFIG_QCOM_KGSL
+	show_val_kb(m, "GPUTotalUsed:   ", gpu_total() >> PAGE_SHIFT);
+#endif
 #endif
 
 	hugetlb_report_meminfo(m);

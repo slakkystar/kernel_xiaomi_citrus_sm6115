@@ -38,6 +38,12 @@
 
 #include "ion.h"
 #include "ion_secure_util.h"
+#ifdef CONFIG_OPLUS_HEALTHINFO
+#include <linux/healthinfo/ion.h>
+#endif
+#ifdef CONFIG_OPLUS_MEM_MONITOR
+#include <linux/healthinfo/memory_monitor.h>
+#endif
 
 static struct ion_device *internal_dev;
 static atomic_long_t total_heap_bytes;
@@ -169,6 +175,10 @@ static struct ion_buffer *ion_buffer_create(struct ion_heap *heap,
 	ion_buffer_add(dev, buffer);
 	mutex_unlock(&dev->buffer_lock);
 	atomic_long_add(len, &heap->total_allocated);
+#ifdef CONFIG_OPLUS_HEALTHINFO
+	if (ion_cnt_enable)
+		atomic_long_add(buffer->size, &ion_total_size);
+#endif
 	atomic_long_add(len, &total_heap_bytes);
 	return buffer;
 
@@ -185,6 +195,10 @@ void ion_buffer_destroy(struct ion_buffer *buffer)
 		pr_warn_ratelimited("ION client likely missing a call to dma_buf_kunmap or dma_buf_vunmap\n");
 		buffer->heap->ops->unmap_kernel(buffer->heap, buffer);
 	}
+#ifdef CONFIG_OPLUS_HEALTHINFO
+	if (ion_cnt_enable)
+		atomic_long_sub(buffer->size, &ion_total_size);
+#endif
 	buffer->heap->ops->free(buffer);
 	spin_lock(&buffer->heap->stat_lock);
 	buffer->heap->num_of_buffers--;
@@ -1055,6 +1069,9 @@ struct dma_buf *ion_alloc_dmabuf(size_t len, unsigned int heap_id_mask,
 	DEFINE_DMA_BUF_EXPORT_INFO(exp_info);
 	struct dma_buf *dmabuf;
 	char task_comm[TASK_COMM_LEN];
+#ifdef CONFIG_OPLUS_MEM_MONITOR
+	unsigned long oplus_ionwait_start = jiffies;
+#endif
 
 	pr_debug("%s: len %zu heap_id_mask %u flags %x\n", __func__,
 		 len, heap_id_mask, flags);
@@ -1100,6 +1117,9 @@ struct dma_buf *ion_alloc_dmabuf(size_t len, unsigned int heap_id_mask,
 		_ion_buffer_destroy(buffer);
 		kfree(exp_info.exp_name);
 	}
+#ifdef CONFIG_OPLUS_MEM_MONITOR
+	ionwait_monitor(jiffies_to_msecs(jiffies - oplus_ionwait_start));
+#endif
 
 	return dmabuf;
 }

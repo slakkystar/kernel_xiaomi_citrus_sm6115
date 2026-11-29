@@ -115,3 +115,4 @@ obj-$(CONFIG_SHRINK_LRU_TRYLOCK) += reclaim_lessdelay/
 obj-$(CONFIG_KSHRINK_SLABD) += kshrink_slabd/
 obj-$(CONFIG_PHYSICAL_ANTI_FRAGMENTATION) += multi_freearea/
 obj-$(CONFIG_PROACTIVE_COMPACT) += proactive_compact/
+obj-$(CONFIG_OPLUS_KERNEL) += healthinfo/
