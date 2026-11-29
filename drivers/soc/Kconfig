@@ -19,4 +19,10 @@ source "drivers/soc/versatile/Kconfig"
 source "drivers/soc/xilinx/Kconfig"
 source "drivers/soc/zte/Kconfig"
 
+if OPLUS_KERNEL
+
+source "drivers/soc/oplus/Kconfig"
+
+endif # OPLUS_KERNEL
+
 endmenu

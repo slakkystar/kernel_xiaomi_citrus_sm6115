@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# Copyright (C) 2018-2021 Oplus. All rights reserved.
+
+config OPLUS_HEALTHINFO
+	bool "Oplus healthinfo framework"
+	depends on OPLUS_KERNEL
+	default n
+	help
+	  Enable the Oplus healthinfo framework. It creates
+	  /proc/healthinfo/ and provides the latency, wait, CPU load,
+	  memory allocation and block I/O statistics used by the health
+	  monitors.
