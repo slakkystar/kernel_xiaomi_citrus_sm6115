@@ -1782,6 +1782,12 @@ static struct ctl_table kern_table[] = {
 	{ }
 };
 
+#if defined(CONFIG_OPLUS_UXMEM_OPT)
+extern int ux_page_pool_enable;
+extern int ux_page_pool_enable_handler(struct ctl_table *table, int write,
+		void __user *buffer, size_t *length, loff_t *ppos);
+#endif
+
 static struct ctl_table vm_table[] = {
 	{
 		.procname	= "overcommit_memory",
@@ -2023,6 +2029,17 @@ static struct ctl_table vm_table[] = {
 		.extra1		= SYSCTL_ONE,
 		.extra2		= &four,
 	},
+#if defined(CONFIG_OPLUS_UXMEM_OPT)
+	{
+		.procname	= "ux_page_pool_enable",
+		.data		= &ux_page_pool_enable,
+		.maxlen		= sizeof(int),
+		.mode		= 0644,
+		.proc_handler	= ux_page_pool_enable_handler,
+		.extra1		= SYSCTL_ZERO,
+		.extra2		= SYSCTL_ONE,
+	},
+#endif
 #ifdef CONFIG_COMPACTION
 	{
 		.procname	= "compact_memory",

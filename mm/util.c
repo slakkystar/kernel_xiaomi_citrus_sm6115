@@ -23,6 +23,10 @@
 #ifndef __GENKSYMS__
 #include <trace/hooks/syscall_check.h>
 #endif
+#if defined(CONFIG_OPLUS_UXMEM_OPT) && defined(CONFIG_OPLUS_FEATURE_SCHED_ASSIST)
+#include <linux/sched_assist/sched_assist_common.h>
+#include "ux_page_pool/ux_page_pool.h"
+#endif
 
 static inline int is_kernel_rodata(unsigned long addr)
 {
@@ -435,6 +439,9 @@ void *kvmalloc_node(size_t size, gfp_t flags, int node)
 {
 	gfp_t kmalloc_flags = flags;
 	void *ret;
+#if defined(CONFIG_OPLUS_UXMEM_OPT) && defined(CONFIG_OPLUS_FEATURE_SCHED_ASSIST)
+	bool is_ux = ux_page_pool_enable ? test_task_ux(current) : false;
+#endif
 
 	/*
 	 * vmalloc uses GFP_KERNEL for some internal allocations (e.g page tables)
@@ -456,6 +463,13 @@ void *kvmalloc_node(size_t size, gfp_t flags, int node)
 		if (!(kmalloc_flags & __GFP_RETRY_MAYFAIL))
 			kmalloc_flags |= __GFP_NORETRY;
 	}
+
+#if defined(CONFIG_OPLUS_UXMEM_OPT) && defined(CONFIG_OPLUS_FEATURE_SCHED_ASSIST)
+	if ((size > UXMEM_POOL_MAX_PAGES * PAGE_SIZE) && is_ux) {
+		kmalloc_flags &= ~__GFP_DIRECT_RECLAIM;
+		kmalloc_flags |= __GFP_KSWAPD_RECLAIM;
+	}
+#endif
 
 	ret = kmalloc_node(size, kmalloc_flags, node);
 

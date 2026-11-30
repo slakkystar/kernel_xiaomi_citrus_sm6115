@@ -929,5 +929,6 @@ source "mm/kshrink_slabd/Kconfig"
 source "mm/multi_freearea/Kconfig"
 source "mm/proactive_compact/Kconfig"
 source "mm/healthinfo/Kconfig"
+source "mm/ux_page_pool/Kconfig"
 
 endif # OPLUS_KERNEL
