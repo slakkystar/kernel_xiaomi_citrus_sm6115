@@ -42,3 +42,4 @@ obj-$(CONFIG_BLK_INLINE_ENCRYPTION)	+= keyslot-manager.o bio-crypt-ctx.o \
 obj-$(CONFIG_BLK_INLINE_ENCRYPTION_FALLBACK)	+= blk-crypto-fallback.o
 
 obj-$(CONFIG_OPLUS_KERNEL) += blk/
+obj-$(CONFIG_OPLUS_KERNEL) += uxio_first/

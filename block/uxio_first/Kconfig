@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# Copyright (C) 2018-2024 Oplus. All rights reserved.
+
+config OPLUS_FEATURE_UXIO_FIRST
+	bool "Prioritize UX and foreground block I/O"
+	depends on OPLUS_KERNEL
+	depends on BLOCK
+	depends on OPLUS_FEATURE_SCHED_ASSIST
+	default n
+	help
+	  Keep separate request lists for UX, foreground and background
+	  I/O.  Requests marked REQ_UX or REQ_FG are served before
+	  background requests, while a minimum background depth is kept
+	  so background I/O does not starve.
+
+	  UX tasks are detected by the Oplus scheduler assist code;
+	  foreground requests come from high_prio_for_task(), which
+	  covers foreground, zygote, system and critical processes.
+	  The behaviour is controlled by the uxio_first_opt sysctl
+	  (enabled by default) and requires OPLUS_FEATURE_SCHED_ASSIST.
+
+	  Say Y here to prioritize UX and foreground block I/O.  If
+	  unsure, say N.

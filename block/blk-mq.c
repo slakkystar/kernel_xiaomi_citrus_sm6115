@@ -305,6 +305,9 @@ static struct request *blk_mq_rq_ctx_init(struct blk_mq_alloc_data *data,
 	if (blk_queue_io_stat(data->q))
 		rq->rq_flags |= RQF_IO_STAT;
 	INIT_LIST_HEAD(&rq->queuelist);
+#ifdef CONFIG_OPLUS_FEATURE_UXIO_FIRST
+	INIT_LIST_HEAD(&rq->ux_fg_bg_list);
+#endif
 	INIT_HLIST_NODE(&rq->hash);
 	RB_CLEAR_NODE(&rq->rb_node);
 	rq->rq_disk = NULL;
@@ -506,7 +509,12 @@ void blk_mq_free_request(struct request *rq)
 	if (unlikely(laptop_mode && !blk_rq_is_passthrough(rq)))
 		laptop_io_completion(q->backing_dev_info);
 
+#ifdef CONFIG_OPLUS_FEATURE_UXIO_FIRST
+	rq_qos_done(q, rq, (bool)((rq->cmd_flags & REQ_FG) ||
+				  (rq->cmd_flags & REQ_UX)));
+#else
 	rq_qos_done(q, rq);
+#endif
 
 	if (blk_rq_rl(rq))
 		blk_put_rl(blk_rq_rl(rq));
@@ -529,7 +537,12 @@ inline void __blk_mq_end_request(struct request *rq, blk_status_t error)
 	blk_account_io_done(rq, now);
 
 	if (rq->end_io) {
+#ifdef CONFIG_OPLUS_FEATURE_UXIO_FIRST
+		rq_qos_done(rq->q, rq, (bool)((rq->cmd_flags & REQ_FG) ||
+					      (rq->cmd_flags & REQ_UX)));
+#else
 		rq_qos_done(rq->q, rq);
+#endif
 		rq->end_io(rq, error);
 	} else {
 		if (unlikely(blk_bidi_rq(rq)))

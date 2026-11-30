@@ -9,6 +9,9 @@
 #include <linux/slab.h>
 
 #include "blk.h"
+#ifdef CONFIG_OPLUS_FEATURE_UXIO_FIRST
+#include "uxio_first/uxio_first_opt.h"
+#endif
 
 /**
  * blk_queue_find_tag - find a request by its tag and queue
@@ -110,6 +113,9 @@ init_tag_map(struct request_queue *q, struct blk_queue_tag *tags, int depth)
 
 	tags->real_max_depth = depth;
 	tags->max_depth = depth;
+#ifdef CONFIG_OPLUS_FEATURE_UXIO_FIRST
+	tags->bg_max_depth = BLK_MAX_BG_DEPTH;
+#endif
 	tags->tag_index = tag_index;
 	tags->tag_map = tag_map;
 

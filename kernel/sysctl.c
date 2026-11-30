@@ -141,6 +141,10 @@ static int two_hundred = 200;
 extern int direct_vm_swappiness;
 #endif
 static int one_thousand = 1000;
+#ifdef CONFIG_OPLUS_FEATURE_UXIO_FIRST
+unsigned int sysctl_uxio_io_opt = 1;
+int sysctl_wbt_enable = 1;
+#endif
 #ifdef CONFIG_PRINTK
 static int ten_thousand = 10000;
 #endif
@@ -569,6 +573,22 @@ static struct ctl_table kern_table[] = {
 		.extra1         = &one,
 		.extra2         = &one_hundred,
 	},
+#ifdef CONFIG_OPLUS_FEATURE_UXIO_FIRST
+	{
+		.procname	= "uxio_first_opt",
+		.data		= &sysctl_uxio_io_opt,
+		.maxlen		= sizeof(int),
+		.mode		= 0644,
+		.proc_handler	= proc_dointvec,
+	},
+	{
+		.procname	= "wbt_enable",
+		.data		= &sysctl_wbt_enable,
+		.maxlen		= sizeof(int),
+		.mode		= 0644,
+		.proc_handler	= proc_dointvec,
+	},
+#endif
 	{
 		.procname	= "sched_coloc_downmigrate_ns",
 		.data		= &sysctl_sched_coloc_downmigrate_ns,

@@ -250,5 +250,6 @@ source block/Kconfig.iosched
 if OPLUS_KERNEL
 
 source "block/blk/Kconfig"
+source "block/uxio_first/Kconfig"
 
 endif # OPLUS_KERNEL
