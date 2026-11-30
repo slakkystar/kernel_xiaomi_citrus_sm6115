@@ -1,0 +1,21 @@
+config OPLUS_DYNAMIC_READAHEAD
+	bool "Dynamic page fault read-ahead size"
+	depends on OPLUS_KERNEL
+	depends on OPLUS_FEATURE_SCHED_ASSIST && FG_TASK_UID
+	default n
+	help
+	  Adjust the page-cache read-ahead window at page-fault time
+	  based on the calling task and the current memory pressure.
+
+	  UX-critical tasks (sched-assist UX tasks, foreground tasks and
+	  RT tasks) keep the full read-ahead window to preserve
+	  responsiveness.  For other tasks, when every zone is below its
+	  high watermark, the read-ahead window and the maximum number of
+	  pages are reduced so that speculative I/O does not push a
+	  low-memory system further into reclaim.
+
+	  The behaviour can be disabled at runtime through the
+	  dynamic_readahead_enable sysctl.
+
+	  Say Y here to enable dynamic read-ahead sizing.  If unsure,
+	  say N.

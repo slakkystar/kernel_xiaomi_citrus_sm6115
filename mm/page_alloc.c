@@ -6605,7 +6605,14 @@ static void pageset_update(struct per_cpu_pages *pcp, unsigned long high,
 /* a companion to pageset_set_high() */
 static void pageset_set_batch(struct per_cpu_pageset *p, unsigned long batch)
 {
+#if defined(CONFIG_OPLUS_UXMEM_OPT) && defined(CONFIG_OPLUS_DYNAMIC_READAHEAD)
+	if (ux_page_pool_enable)
+		pageset_update(&p->pcp, 12 * batch, max(1UL, 1 * batch));
+	else
+		pageset_update(&p->pcp, 6 * batch, max(1UL, 1 * batch));
+#else
 	pageset_update(&p->pcp, 6 * batch, max(1UL, 1 * batch));
+#endif
 }
 
 static void pageset_init(struct per_cpu_pageset *p)

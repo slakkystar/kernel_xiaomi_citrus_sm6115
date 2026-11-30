@@ -39,6 +39,9 @@
 #include <linux/delayacct.h>
 #include <linux/psi.h>
 #include "internal.h"
+#ifdef CONFIG_OPLUS_DYNAMIC_READAHEAD
+#include "dynamic_readahead/dynamic_readahead.h"
+#endif
 
 #define CREATE_TRACE_POINTS
 #include <trace/events/filemap.h>
@@ -2535,9 +2538,19 @@ static struct file *do_sync_mmap_readahead(struct vm_fault *vmf)
 	 * mmap read-around
 	 */
 	fpin = maybe_unlock_mmap_for_io(vmf, fpin);
+#ifdef CONFIG_OPLUS_DYNAMIC_READAHEAD
+	if (dynamic_readahead_enable) {
+		adjust_readaround(ra, offset);
+	} else {
+		ra->start = max_t(long, 0, offset - ra->ra_pages / 2);
+		ra->size = ra->ra_pages;
+		ra->async_size = ra->ra_pages / 4;
+	}
+#else
 	ra->start = max_t(long, 0, offset - ra->ra_pages / 2);
 	ra->size = ra->ra_pages;
 	ra->async_size = ra->ra_pages / 4;
+#endif
 	ra_submit(ra, mapping, file);
 	return fpin;
 }
