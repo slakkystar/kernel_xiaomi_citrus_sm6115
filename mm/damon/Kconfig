@@ -12,4 +12,9 @@ config DAMON_PADDR
 	depends on DAMON && MMU && IDLE_PAGE_TRACKING
 	default n
 
+config DAMON_RECLAIM
+	bool "Build DAMON-based reclaim (DAMON_RECLAIM)"
+	depends on DAMON_PADDR
+	default n
+
 endmenu
