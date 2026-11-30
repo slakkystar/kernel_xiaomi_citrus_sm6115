@@ -1,0 +1,18 @@
+config MAPPED_PROTECT
+	bool "Protect multi-mapped pages"
+	depends on OPLUS_KERNEL
+	default n
+	help
+	  Keep heavily multi-mapped pages resident so that shared
+	  libraries and other frequently shared data do not have to be
+	  faulted back in from storage.  Pages whose mapcount reaches
+	  the protection threshold are moved to the head of their LRU
+	  list and are accounted per file/anon LRU.
+
+	  The protection is bounded: when the amount of available memory
+	  drops below a fraction of total RAM, or when the tracked set
+	  grows too large, the normal reclaim policy takes over again.
+	  Statistics are exposed through /proc/mapped_protect_show.
+
+	  Say Y here to enable multi-mapped page protection.  If unsure,
+	  say N.

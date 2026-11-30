@@ -1205,7 +1205,11 @@ void do_page_add_anon_rmap(struct page *page,
 		mapcount = compound_mapcount_ptr(page);
 		first = atomic_inc_and_test(mapcount);
 	} else {
+#ifdef CONFIG_MAPPED_PROTECT
+		first = update_mapped_mul(page, true);
+#else
 		first = atomic_inc_and_test(&page->_mapcount);
+#endif
 	}
 
 	if (first) {
@@ -1296,8 +1300,13 @@ void page_add_file_rmap(struct page *page, bool compound)
 			if (PageMlocked(page))
 				clear_page_mlock(compound_head(page));
 		}
+#ifdef CONFIG_MAPPED_PROTECT
+		if (!update_mapped_mul(page, true))
+			goto out;
+#else
 		if (!atomic_inc_and_test(&page->_mapcount))
 			goto out;
+#endif
 	}
 	__mod_lruvec_page_state(page, NR_FILE_MAPPED, nr);
 out:
@@ -1329,8 +1338,13 @@ static void page_remove_file_rmap(struct page *page, bool compound)
 		VM_BUG_ON_PAGE(!PageSwapBacked(page), page);
 		__dec_node_page_state(page, NR_SHMEM_PMDMAPPED);
 	} else {
+#ifdef CONFIG_MAPPED_PROTECT
+		if (!update_mapped_mul(page, false))
+			goto out;
+#else
 		if (!atomic_add_negative(-1, &page->_mapcount))
 			goto out;
+#endif
 	}
 
 	/*
@@ -1399,9 +1413,14 @@ void page_remove_rmap(struct page *page, bool compound)
 	if (compound)
 		return page_remove_anon_compound_rmap(page);
 
+#ifdef CONFIG_MAPPED_PROTECT
+	if (!update_mapped_mul(page, false))
+		return;
+#else
 	/* page still mapped by someone else? */
 	if (!atomic_add_negative(-1, &page->_mapcount))
 		return;
+#endif
 
 	/*
 	 * We use the irq-unsafe __{inc|mod}_zone_page_stat because

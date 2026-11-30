@@ -946,6 +946,8 @@ config LOOK_AROUND
 
 	  Say Y here to enable look-around.  If unsure, say N.
 
+source "mm/mapped_protect/Kconfig"
+
 source "mm/reclaim_lessdelay/Kconfig"
 source "mm/kshrink_slabd/Kconfig"
 source "mm/multi_freearea/Kconfig"
