@@ -1100,6 +1100,16 @@ static enum page_references page_check_references(struct page *page,
 	int referenced_ptes, referenced_page;
 	unsigned long vm_flags;
 
+#ifdef CONFIG_LOOK_AROUND
+	if (TestClearPageLookAroundRef(page)) {
+		__count_vm_events(SKIPPED_RMAP, 1);
+		if (PageReferenced(page))
+			return PAGEREF_ACTIVATE;
+		SetPageReferenced(page);
+		return PAGEREF_KEEP;
+	}
+	__count_vm_events(NOT_SKIPPED_RMAP, 1);
+#endif
 #ifdef CONFIG_SHRINK_LRU_TRYLOCK
 	setpage_reclaim_trylock(page);
 #endif /* CONFIG_SHRINK_LRU_TRYLOCK */
