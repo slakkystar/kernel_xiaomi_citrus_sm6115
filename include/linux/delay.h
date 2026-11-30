@@ -58,6 +58,10 @@ void calibrate_delay(void);
 void msleep(unsigned int msecs);
 unsigned long msleep_interruptible(unsigned int msecs);
 void usleep_range(unsigned long min, unsigned long max);
+#ifdef CONFIG_DAMON
+void usleep_range_state(unsigned long min, unsigned long max,
+			unsigned int state);
+#endif
 
 static inline void ssleep(unsigned int seconds)
 {

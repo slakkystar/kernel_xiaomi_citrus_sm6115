@@ -118,3 +118,4 @@ obj-$(CONFIG_PROACTIVE_COMPACT) += proactive_compact/
 obj-$(CONFIG_OPLUS_KERNEL) += healthinfo/
 obj-$(CONFIG_OPLUS_UXMEM_OPT) += ux_page_pool/
 obj-$(CONFIG_OPLUS_DYNAMIC_READAHEAD) += dynamic_readahead/
+obj-$(CONFIG_DAMON) += damon/
