@@ -924,6 +924,28 @@ config DYNAMIC_TUNNING_SWAPPINESS
 	  Say Y here to enable dynamic kswapd swappiness tuning.
 	  If unsure, say N.
 
+config LOOK_AROUND
+	bool "Use spatial locality when checking page references"
+	depends on OPLUS_KERNEL
+	default n
+	help
+	  When reclaim checks whether a page has been referenced, also
+	  scan a window of up to 16 pages around it.  For each young
+	  page in the window, the PTE young bit is cleared and a spare
+	  page flag is set.
+
+	  A later reclaim pass sees that flag and skips the rmap walk
+	  for the page, using PageReferenced to decide whether to
+	  activate it.  The skipped_rmap_by_lookaround and
+	  rmap_not_skipped_by_lookaround vmstat counters report how
+	  often the shortcut is used.
+
+	  This exploits the spatial locality of many workloads and
+	  reduces rmap overhead, at the cost of some extra work on the
+	  first reference check.
+
+	  Say Y here to enable look-around.  If unsure, say N.
+
 source "mm/reclaim_lessdelay/Kconfig"
 source "mm/kshrink_slabd/Kconfig"
 source "mm/multi_freearea/Kconfig"

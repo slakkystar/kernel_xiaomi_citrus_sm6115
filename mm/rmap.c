@@ -749,6 +749,80 @@ out:
 	return pmd;
 }
 
+#ifdef CONFIG_LOOK_AROUND
+#define LOOK_AROUND_MAX 8
+static void page_referenced_look_around(struct page_vma_mapped_walk *pvmw)
+{
+	int i;
+	pte_t *pte;
+	unsigned long start;
+	unsigned long end;
+	unsigned long addr;
+	struct pglist_data *pgdat = page_pgdat(pvmw->page);
+	unsigned long bitmap[BITS_TO_LONGS(LOOK_AROUND_MAX * 2)] = {};
+
+	lockdep_assert_held(pvmw->ptl);
+	VM_BUG_ON_PAGE(PageTail(pvmw->page), pvmw->page);
+
+	start = max(pvmw->address & PMD_MASK, pvmw->vma->vm_start);
+	end = pmd_addr_end(pvmw->address, pvmw->vma->vm_end);
+
+	if (end - start > LOOK_AROUND_MAX * 2 * PAGE_SIZE) {
+		if (pvmw->address - start < LOOK_AROUND_MAX * PAGE_SIZE)
+			end = start + LOOK_AROUND_MAX * 2 * PAGE_SIZE;
+		else if (end - pvmw->address < LOOK_AROUND_MAX * PAGE_SIZE)
+			start = end - LOOK_AROUND_MAX * 2 * PAGE_SIZE;
+		else {
+			start = pvmw->address - LOOK_AROUND_MAX * PAGE_SIZE;
+			end = pvmw->address + LOOK_AROUND_MAX * PAGE_SIZE;
+		}
+	}
+
+	pte = pvmw->pte - (pvmw->address - start) / PAGE_SIZE;
+
+	arch_enter_lazy_mmu_mode();
+
+	for (i = 0, addr = start; addr != end; i++, addr += PAGE_SIZE) {
+		struct page *page;
+		unsigned long pfn = pte_pfn(pte[i]);
+
+		if (!pte_present(pte[i]) || is_zero_pfn(pfn))
+			continue;
+
+		if (WARN_ON_ONCE(pte_devmap(pte[i]) || pte_special(pte[i])))
+			continue;
+
+		if (!pte_young(pte[i]))
+			continue;
+
+		VM_BUG_ON(!pfn_valid(pfn));
+		if (pfn < pgdat->node_start_pfn || pfn >= pgdat_end_pfn(pgdat))
+			continue;
+
+		page = compound_head(pfn_to_page(pfn));
+		if (page_to_nid(page) != pgdat->node_id)
+			continue;
+
+		VM_BUG_ON(addr < pvmw->vma->vm_start || addr >= pvmw->vma->vm_end);
+		if (!ptep_test_and_clear_young(pvmw->vma, addr, pte + i))
+			continue;
+
+		if (pte_dirty(pte[i]) && !PageDirty(page) &&
+		    !(PageAnon(page) && PageSwapBacked(page) && !PageSwapCache(page)))
+			__set_bit(i, bitmap);
+
+		SetPageLookAroundRef(page);
+		if (pvmw->vma->vm_flags & VM_EXEC)
+			SetPageReferenced(page);
+	}
+
+	arch_leave_lazy_mmu_mode();
+
+	for_each_set_bit(i, bitmap, LOOK_AROUND_MAX * 2)
+		set_page_dirty(pte_page(pte[i]));
+}
+#endif
+
 struct page_referenced_arg {
 	int mapcount;
 	int referenced;
@@ -779,6 +853,13 @@ static bool page_referenced_one(struct page *page, struct vm_area_struct *vma,
 		}
 
 		if (pvmw.pte) {
+#ifdef CONFIG_LOOK_AROUND
+			if (!PageActive(page) && pte_young(*pvmw.pte) &&
+				!(vma->vm_flags & (VM_SEQ_READ | VM_RAND_READ))) {
+				page_referenced_look_around(&pvmw);
+				referenced++;
+			}
+#endif
 			if (lru_gen_enabled() && pte_young(*pvmw.pte) &&
 			    !(vma->vm_flags & (VM_SEQ_READ | VM_RAND_READ))) {
 				lru_gen_look_around(&pvmw);

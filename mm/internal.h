@@ -577,6 +577,13 @@ struct tlbflush_unmap_batch;
  */
 extern struct workqueue_struct *mm_percpu_wq;
 
+#ifdef CONFIG_LOOK_AROUND
+#define PG_lookaround_ref (__NR_PAGEFLAGS + 1)
+#define SetPageLookAroundRef(page) set_bit(PG_lookaround_ref, &(page)->flags)
+#define ClearPageLookAroundRef(page) clear_bit(PG_lookaround_ref, &(page)->flags)
+#define TestClearPageLookAroundRef(page) test_and_clear_bit(PG_lookaround_ref, &(page)->flags)
+#endif
+
 #ifdef CONFIG_ARCH_WANT_BATCHED_UNMAP_TLB_FLUSH
 void try_to_unmap_flush(void);
 void try_to_unmap_flush_dirty(void);
