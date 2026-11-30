@@ -1110,6 +1110,10 @@ static enum page_references page_check_references(struct page *page,
 	}
 	__count_vm_events(NOT_SKIPPED_RMAP, 1);
 #endif
+#ifdef CONFIG_MAPPED_PROTECT
+	if (page_should_be_protect(page))
+		return PAGEREF_ACTIVATE;
+#endif
 #ifdef CONFIG_SHRINK_LRU_TRYLOCK
 	setpage_reclaim_trylock(page);
 #endif /* CONFIG_SHRINK_LRU_TRYLOCK */
@@ -1977,6 +1981,9 @@ static unsigned long isolate_lru_pages(unsigned long nr_to_scan,
 			nr_pages = hpage_nr_pages(page);
 			nr_taken += nr_pages;
 			nr_zone_taken[page_zonenum(page)] += nr_pages;
+#ifdef CONFIG_MAPPED_PROTECT
+			dec_mapped_mul_op_lrulist(page, lru);
+#endif
 			list_move(&page->lru, dst);
 			break;
 
@@ -2420,6 +2427,17 @@ static void shrink_active_list(unsigned long nr_to_scan,
 			}
 		}
 
+#ifdef CONFIG_MAPPED_PROTECT
+		if (page_mapcount(page) >= 20) {
+			nr_rotated += hpage_nr_pages(page);
+			if (page_should_be_protect(page)) {
+				list_add(&page->lru, &l_active);
+				continue;
+			}
+			goto skip_page_referenced;
+		}
+#endif
+
 #ifdef CONFIG_SHRINK_LRU_TRYLOCK
 		setpage_reclaim_trylock(page);
 #endif /* CONFIG_SHRINK_LRU_TRYLOCK */
@@ -2444,6 +2462,9 @@ static void shrink_active_list(unsigned long nr_to_scan,
 			}
 		}
 
+#ifdef CONFIG_MAPPED_PROTECT
+skip_page_referenced:
+#endif
 #ifdef CONFIG_SHRINK_LRU_TRYLOCK
 		clearpage_reclaim_trylock(page, true);
 #endif /* CONFIG_SHRINK_LRU_TRYLOCK */
