@@ -932,5 +932,6 @@ source "mm/healthinfo/Kconfig"
 source "mm/ux_page_pool/Kconfig"
 source "mm/dynamic_readahead/Kconfig"
 source "mm/damon/Kconfig"
+source "mm/process_mm_reclaim/Kconfig"
 
 endif # OPLUS_KERNEL

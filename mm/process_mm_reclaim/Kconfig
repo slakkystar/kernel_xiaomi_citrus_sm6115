@@ -1,0 +1,14 @@
+config PROCESS_RECLAIM_ENHANCE
+	bool "Enable process reclaim enhancement"
+	depends on OPLUS_KERNEL && PROCESS_RECLAIM && SWAP
+	default n
+	help
+	  Extend the /proc/<pid>/reclaim interface so that a caller can
+	  restrict process reclaim to a specific class of pages instead of
+	  reclaiming every reclaimable page of the target process.  This
+	  is useful for memory-management policies that prefer to drop
+	  inactive file-backed pages, inactive anonymous pages, or both,
+	  before falling back to the default reclaim behaviour.
+
+	  Say Y here to enable the enhanced process reclaim interface.
+	  If unsure, say N.
