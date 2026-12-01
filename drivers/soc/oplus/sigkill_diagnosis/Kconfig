@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# Copyright (C) 2022-2030 Oplus. All rights reserved.
+
+config OPLUS_FEATURE_SIGKILL_DIAGNOSIS
+	bool "sigkill diagnosis driver"
+	depends on OPLUS_KERNEL
+	default n
+	help
+	  Record SIGKILL events for userspace Athena diagnosis. The
+	  driver keeps the last 20 kills in a ring buffer, storing the
+	  caller and target pid/uid, and exposes them through
+	  /proc/oplus_mem/sigkill_reason as newest-first lines of
+	  killer_pid,killer_uid,caller_pid,caller_uid.
+
+	  Unrelated cross-uid kills are filtered out; self-kills and
+	  system/app diagnostic cases are kept. The record is fed from
+	  do_send_sig_info(), so it works on this 4.19 kernel without
+	  the 5.4 signal trace hook.
+
+	  If unsure, say N.

@@ -64,6 +64,10 @@
 #include <linux/sched_assist/sched_assist_common.h>
 #endif
 
+#ifdef CONFIG_OPLUS_FEATURE_SIGKILL_DIAGNOSIS
+#include <linux/sigkill_diagnosis/sigkill_diagnosis.h>
+#endif
+
 /*
  * SLAB caches for signal bits.
  */
@@ -1276,6 +1280,10 @@ int do_send_sig_info(int sig, struct siginfo *info, struct task_struct *p,
 {
 	unsigned long flags;
 	int ret = -ESRCH;
+
+#ifdef CONFIG_OPLUS_FEATURE_SIGKILL_DIAGNOSIS
+	record_sigkill_reason(NULL, sig, current, p);
+#endif
 
 #ifdef CONFIG_OPLUS_HANS
 	if (is_frozen_tg(p)  /*signal receiver thread group is frozen?*/
