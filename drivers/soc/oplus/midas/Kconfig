@@ -15,3 +15,16 @@ config OPLUS_FEATURE_MIDAS
 	  the CPU energy-model power table. It also sends suspend/resume
 	  timestamps through a uevent. Userspace uses this data to
 	  estimate power consumption.
+
+config OPLUS_FEATURE_BINDER_STATS_ENABLE
+	bool "Oplus MIDAS binder statistics"
+	depends on OPLUS_KERNEL && ANDROID_BINDER_IPC
+	default n
+	help
+	  Enable the Oplus binder statistics driver. It creates
+	  /dev/binder_stats and hooks the binder event notifier to count
+	  binder transactions per caller and binder process, service
+	  name and UID. Userspace mmaps a double-buffered statistics
+	  buffer and configures service-name, process-comm and UID
+	  filters through ioctls. Used by MIDAS to attribute binder
+	  wakeups to services.
