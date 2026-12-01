@@ -44,6 +44,9 @@ extern void ux_init_cpu_data(void);
 #include <linux/sched_assist/sa_jankinfo.h>
 #include <linux/sched_info/osi_tasktrack.h>
 #endif
+#if IS_ENABLED(CONFIG_OPLUS_SCHED)
+#include <linux/task_sched_info.h>
+#endif
 
 DEFINE_PER_CPU_SHARED_ALIGNED(struct rq, runqueues);
 
@@ -2865,6 +2868,10 @@ try_to_wake_up(struct task_struct *p, unsigned int state, int wake_flags,
 
 	trace_sched_waking(p);
 
+#if IS_ENABLED(CONFIG_OPLUS_SCHED)
+	update_wake_tid(p, current, other_runnable);
+#endif
+
 	/* We're going to change ->state: */
 	success = 1;
 
@@ -3038,6 +3045,10 @@ static void try_to_wake_up_local(struct task_struct *p, struct rq_flags *rf)
 		goto out;
 
 	trace_sched_waking(p);
+
+#if IS_ENABLED(CONFIG_OPLUS_SCHED)
+	update_wake_tid(p, current, other_runnable);
+#endif
 
 	if (!task_on_rq_queued(p)) {
 		u64 wallclock = sched_ktime_clock();
@@ -4639,6 +4650,11 @@ static void __sched notrace __schedule(bool preempt)
 		++*switch_count;
 
 		trace_sched_switch(preempt, prev, next);
+
+#if IS_ENABLED(CONFIG_OPLUS_SCHED)
+		update_wake_tid(prev, next, running_runnable);
+		update_running_start_time(prev, next);
+#endif
 
 		/* Also unlocks the rq: */
 		rq = context_switch(rq, prev, next, &rf);
@@ -7251,6 +7267,9 @@ out:
 	cpu_maps_update_done();
 	trace_sched_isolate(cpu, cpumask_bits(cpu_isolated_mask)[0],
 			    start_time, 1);
+#if IS_ENABLED(CONFIG_OPLUS_SCHED)
+	update_cpu_isolate_info(cpu, cpu_isolate);
+#endif
 	return ret_code;
 }
 
@@ -7295,6 +7314,9 @@ int sched_unisolate_cpu_unlocked(int cpu)
 out:
 	trace_sched_isolate(cpu, cpumask_bits(cpu_isolated_mask)[0],
 			    start_time, 0);
+#if IS_ENABLED(CONFIG_OPLUS_SCHED)
+	update_cpu_isolate_info(cpu, cpu_unisolate);
+#endif
 	return ret_code;
 }
 

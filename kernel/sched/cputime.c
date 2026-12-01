@@ -8,6 +8,9 @@
 #if IS_ENABLED(CONFIG_OPLUS_FEATURE_CPU_JANKINFO)
 #include <linux/sched_info/osi_cpuload.h>
 #endif
+#if IS_ENABLED(CONFIG_OPLUS_SCHED)
+#include <linux/task_sched_info.h>
+#endif
 
 #ifdef CONFIG_IRQ_TIME_ACCOUNTING
 
@@ -506,6 +509,13 @@ void account_process_tick(struct task_struct *p, int user_tick)
 {
 	u64 cputime, steal;
 	struct rq *rq = this_rq();
+
+#if IS_ENABLED(CONFIG_OPLUS_SCHED)
+	if (ctp_send_message) {
+		sched_action_trig();
+		ctp_send_message = false;
+	}
+#endif
 
 	if (vtime_accounting_cpu_enabled())
 		return;

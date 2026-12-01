@@ -16,6 +16,9 @@
 #include <linux/sched/cpufreq.h>
 #include <trace/events/power.h>
 #include <linux/sched/sysctl.h>
+#if IS_ENABLED(CONFIG_OPLUS_SCHED)
+#include <linux/task_sched_info.h>
+#endif
 
 struct sugov_tunables {
 	struct gov_attr_set	attr_set;
@@ -188,6 +191,10 @@ static void sugov_fast_switch(struct sugov_policy *sg_policy, u64 time,
 		return;
 
 	policy->cur = next_freq;
+
+#if IS_ENABLED(CONFIG_OPLUS_SCHED)
+	update_freq_info(policy);
+#endif
 
 	if (trace_cpu_frequency_enabled()) {
 		for_each_cpu(cpu, policy->cpus)

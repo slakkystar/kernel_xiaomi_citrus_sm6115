@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# Copyright (C) 2021 Oplus. All rights reserved.
+
+config OPLUS_SCHED
+	bool "task_sched_info"
+	depends on OPLUS_KERNEL && PROC_FS
+	default n
+	help
+	  Enable /proc/task_info/task_sched_info with per-task scheduler
+	  latency accounting. The directory exposes pids_set, sched_buffer,
+	  task_sched_info_enable, sched_info_threshold and d_convert
+	  nodes for runnable, D/S and I/O wait time breakdown.

@@ -1996,6 +1996,10 @@ static __latent_entropy struct task_struct *copy_process(
 	p->jank_trace = 0;
 	memset(&p->jank_info, 0, sizeof(struct jank_monitor_info));
 #endif
+#if IS_ENABLED(CONFIG_OPLUS_SCHED)
+	p->wake_tid = 0;
+	p->running_start_time = 0;
+#endif
 
 	/* Perform scheduler related setup. Assign this task to a CPU. */
 	retval = sched_fork(clone_flags, p);

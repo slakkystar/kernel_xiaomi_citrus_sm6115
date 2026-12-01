@@ -37,3 +37,4 @@ proc-$(CONFIG_PROC_PAGE_MONITOR)	+= page.o
 
 obj-$(CONFIG_OPLUS_KERNEL)	+= healthinfo/
 obj-$(CONFIG_OPLUS_KERNEL)	+= sched_info/
+obj-$(CONFIG_OPLUS_KERNEL)	+= task_cpustats/

@@ -38,6 +38,9 @@
 #if IS_ENABLED(CONFIG_OPLUS_FEATURE_CPU_JANKINFO)
 #include <linux/sched_info/osi_freq.h>
 #endif
+#if IS_ENABLED(CONFIG_OPLUS_SCHED)
+#include <linux/task_sched_info.h>
+#endif
 
 static LIST_HEAD(cpufreq_policy_list);
 
@@ -367,6 +370,9 @@ static void cpufreq_notify_transition(struct cpufreq_policy *policy,
 		cpufreq_stats_record_transition(policy, freqs->new);
 		cpufreq_times_record_transition(policy, freqs->new);
 		policy->cur = freqs->new;
+#if IS_ENABLED(CONFIG_OPLUS_SCHED)
+		update_freq_info(policy);
+#endif
 	}
 }
 
@@ -2340,6 +2346,10 @@ static int cpufreq_set_policy(struct cpufreq_policy *policy,
 	trace_cpu_frequency_limits(policy);
 #ifdef CONFIG_OPLUS_HEALTHINFO
 	strncpy(policy->change_comm, current->comm, TASK_COMM_LEN);
+#endif
+
+#if IS_ENABLED(CONFIG_OPLUS_SCHED)
+	update_freq_limit_info(policy);
 #endif
 
 	arch_set_max_freq_scale(policy->cpus, policy->max);
