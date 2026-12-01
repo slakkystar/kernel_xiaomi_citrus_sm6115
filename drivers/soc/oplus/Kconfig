@@ -2,3 +2,4 @@
 
 source "drivers/soc/oplus/healthinfo/Kconfig"
 source "drivers/soc/oplus/iomonitor/Kconfig"
+source "drivers/soc/oplus/midas/Kconfig"

@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# Copyright (C) 2019-2021 Oplus. All rights reserved.
+
+config OPLUS_FEATURE_MIDAS
+	bool "Oplus MIDAS device"
+	depends on OPLUS_KERNEL
+	default n
+	help
+	  Enable the Oplus MIDAS device. It registers the oplus,midas-pdev
+	  platform driver and creates /dev/midas_dev. The driver records
+	  per-task CPU time in each frequency state through the exported
+	  midas_record_task_times(), lets userspace track up to 10 UIDs,
+	  and exposes the accumulated per-UID/per-task and per-CPU
+	  time-in-state data through an mmap buffer and ioctls, including
+	  the CPU energy-model power table. It also sends suspend/resume
+	  timestamps through a uevent. Userspace uses this data to
+	  estimate power consumption.

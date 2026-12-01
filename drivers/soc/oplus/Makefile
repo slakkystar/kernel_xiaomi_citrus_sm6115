@@ -2,3 +2,4 @@
 
 obj-$(CONFIG_OPLUS_HEALTHINFO) += healthinfo/
 obj-$(CONFIG_IOMONITOR) += iomonitor/
+obj-$(CONFIG_OPLUS_FEATURE_MIDAS) += midas/
