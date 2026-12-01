@@ -117,6 +117,7 @@ config PROC_CMDLINE_APPEND_ANDROID_FORCE_NORMAL_BOOT
 
 if OPLUS_KERNEL
 
+source "fs/proc/sched_info/Kconfig"
 source "fs/proc/healthinfo/Kconfig"
 
 endif # OPLUS_KERNEL

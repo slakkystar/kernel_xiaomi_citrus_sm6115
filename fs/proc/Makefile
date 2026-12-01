@@ -36,3 +36,4 @@ proc-$(CONFIG_PRINTK)	+= kmsg.o
 proc-$(CONFIG_PROC_PAGE_MONITOR)	+= page.o
 
 obj-$(CONFIG_OPLUS_KERNEL)	+= healthinfo/
+obj-$(CONFIG_OPLUS_KERNEL)	+= sched_info/

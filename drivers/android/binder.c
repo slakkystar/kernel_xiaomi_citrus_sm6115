@@ -90,6 +90,9 @@
 #ifdef CONFIG_OPLUS_FEATURE_SCHED_ASSIST
 #include <linux/sched_assist/sched_assist_binder.h>
 #endif
+#if IS_ENABLED(CONFIG_OPLUS_FEATURE_CPU_JANKINFO)
+#include <linux/sched_info/osi_tasktrack.h>
+#endif
 
 static HLIST_HEAD(binder_deferred_list);
 static DEFINE_MUTEX(binder_deferred_lock);
@@ -4434,6 +4437,9 @@ static int binder_wait_for_work(struct binder_thread *thread,
 		binder_inner_proc_unlock(proc);
 #ifdef CONFIG_OPLUS_JANK_INFO
 		current->in_binder = 1;
+#endif
+#if IS_ENABLED(CONFIG_OPLUS_FEATURE_CPU_JANKINFO)
+		android_vh_binder_wait_for_work_hanlder(NULL, do_proc_work, thread->task);
 #endif
 		schedule();
 #ifdef CONFIG_OPLUS_JANK_INFO

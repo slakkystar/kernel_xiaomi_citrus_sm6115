@@ -3,3 +3,4 @@
 
 obj-y += sched_assist_common.o
 obj-y += sched_assist_workqueue.o
+obj-$(CONFIG_OPLUS_FEATURE_CPU_JANKINFO) += sa_jankinfo.o

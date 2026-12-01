@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# Copyright (C) 2022 Oplus. All rights reserved.
+
+config OPLUS_FEATURE_CPU_JANKINFO
+	tristate "config cpu_jankinfo"
+	depends on OPLUS_KERNEL && OPLUS_FEATURE_SCHED_ASSIST
+	default n
+	help
+	  Enable /proc/jank_info/cpu_jank_info. The node reports
+	  per-task CPU jank statistics collected from scheduler hooks:
+	  running/runnable time, D/S state, frequency limit and
+	  online CPU state. It is consumed by the userspace jank
+	  detector through netlink.
+
+config JANK_CPUSET
+	bool "config jank cpuset"
+	default n
+	depends on OPLUS_KERNEL && OPLUS_FEATURE_CPU_JANKINFO
+	help
+	  Enable the dynamic cpuset adjustment for background tasks.
+	  It monitors the silver/gold cluster load and the D-state time
+	  of tracked tasks and notifies userspace through netlink to
+	  move background tasks between the little cores and all CPUs.
+	  The thresholds are exposed through the cpuset_threshold proc
+	  node.
