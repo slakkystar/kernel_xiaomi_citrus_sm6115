@@ -49,6 +49,9 @@
 #include <soc/qcom/scm.h>
 
 #include <acpi/ghes.h>
+#ifdef CONFIG_IOMONITOR
+#include <linux/iomonitor/iomonitor.h>
+#endif
 
 struct fault_info {
 	int	(*fn)(unsigned long addr, unsigned int esr,
@@ -542,6 +545,9 @@ retry:
 		 */
 		if (major) {
 			tsk->maj_flt++;
+#ifdef CONFIG_IOMONITOR
+			iomonitor_update_fs_stats(FS_MAJOR_FAULT, 1);
+#endif
 			perf_sw_event(PERF_COUNT_SW_PAGE_FAULTS_MAJ, 1, regs,
 				      addr);
 		} else {

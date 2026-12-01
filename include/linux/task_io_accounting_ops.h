@@ -6,11 +6,17 @@
 #define __TASK_IO_ACCOUNTING_OPS_INCLUDED
 
 #include <linux/sched.h>
+#ifdef CONFIG_IOMONITOR
+#include <linux/iomonitor/iomonitor.h>
+#endif
 
 #ifdef CONFIG_TASK_IO_ACCOUNTING
 static inline void task_io_account_read(size_t bytes)
 {
 	current->ioac.read_bytes += bytes;
+#ifdef CONFIG_IOMONITOR
+	iomonitor_record_task_io(current, bytes, false);
+#endif
 }
 
 /*
@@ -25,6 +31,9 @@ static inline unsigned long task_io_get_inblock(const struct task_struct *p)
 static inline void task_io_account_write(size_t bytes)
 {
 	current->ioac.write_bytes += bytes;
+#ifdef CONFIG_IOMONITOR
+	iomonitor_record_task_io(current, bytes, true);
+#endif
 }
 
 /*

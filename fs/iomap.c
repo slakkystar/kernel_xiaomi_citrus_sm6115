@@ -32,6 +32,9 @@
 #include <linux/dax.h>
 #include <linux/sched/signal.h>
 #include <linux/swap.h>
+#ifdef CONFIG_IOMONITOR
+#include <linux/iomonitor/iomonitor.h>
+#endif
 
 #include "internal.h"
 
@@ -1714,6 +1717,9 @@ iomap_dio_bio_actor(struct inode *inode, loff_t pos, loff_t length,
 			else
 				dio->flags &= ~IOMAP_DIO_WRITE_FUA;
 			task_io_account_write(n);
+#ifdef CONFIG_IOMONITOR
+			iomonitor_update_rw_stats(DIO_WRITE, NULL, n);
+#endif
 		} else {
 			bio->bi_opf = REQ_OP_READ;
 			if (dio->flags & IOMAP_DIO_DIRTY)

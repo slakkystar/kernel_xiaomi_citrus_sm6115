@@ -1,3 +1,4 @@
 # SPDX-License-Identifier: GPL-2.0-only
 
 source "drivers/soc/oplus/healthinfo/Kconfig"
+source "drivers/soc/oplus/iomonitor/Kconfig"

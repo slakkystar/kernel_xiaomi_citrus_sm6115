@@ -45,6 +45,9 @@
 #include "blk-mq.h"
 #include "blk-mq-sched.h"
 #include "blk-rq-qos.h"
+#ifdef CONFIG_IOMONITOR
+#include <linux/iomonitor/iomonitor.h>
+#endif
 #ifdef CONFIG_OPLUS_FEATURE_UXIO_FIRST
 #include "uxio_first/uxio_first_opt.h"
 #endif
@@ -1484,6 +1487,9 @@ out:
 	if (ioc_batching(q, ioc))
 		ioc->nr_batch_requests--;
 
+#ifdef CONFIG_IOMONITOR
+	iomonitor_init_reqstats(rq);
+#endif
 	trace_block_getrq(q, bio, op);
 	return rq;
 
@@ -2528,11 +2534,17 @@ blk_qc_t submit_bio(struct bio *bio)
 
 		if (op_is_write(bio_op(bio))) {
 			count_vm_events(PGPGOUT, count);
+#ifdef CONFIG_IOMONITOR
+			iomonitor_update_vm_stats(PGPGOUT, count);
+#endif
 		} else {
 			if (bio_flagged(bio, BIO_WORKINGSET))
 				workingset_read = true;
 			task_io_account_read(bio->bi_iter.bi_size);
 			count_vm_events(PGPGIN, count);
+#ifdef CONFIG_IOMONITOR
+			iomonitor_update_vm_stats(PGPGIN, count);
+#endif
 		}
 
 		if (unlikely(block_dump)) {
@@ -2971,6 +2983,9 @@ struct request *blk_peek_request(struct request_queue *q)
 		}
 	}
 
+#ifdef CONFIG_IOMONITOR
+	iomonitor_record_io_history(rq);
+#endif
 	return rq;
 }
 EXPORT_SYMBOL(blk_peek_request);
@@ -3111,6 +3126,9 @@ bool blk_update_request(struct request *req, blk_status_t error,
 	int total_bytes;
 
 	trace_block_rq_complete(req, blk_status_to_errno(error), nr_bytes);
+#ifdef CONFIG_IOMONITOR
+	iomonitor_record_reqstats(req, nr_bytes);
+#endif
 
 	if (!req->bio)
 		return false;

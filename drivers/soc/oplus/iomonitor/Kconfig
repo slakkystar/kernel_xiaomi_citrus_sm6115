@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# Copyright (C) 2018-2021 Oplus. All rights reserved.
+
+config IOMONITOR
+	bool "Oplus I/O monitor"
+	depends on OPLUS_KERNEL
+	default n
+	help
+	  Enable the Oplus I/O monitor. It hooks block, SCSI and syscall
+	  timeout tracepoints to detect slow or abnormal I/O, logs the
+	  events and exposes /proc/uid_io_show and /proc/iotrace_debug.
+
+config IOMONITOR_WITH_F2FS
+	bool "Oplus I/O monitor F2FS support"
+	depends on OPLUS_KERNEL && IOMONITOR
+	default n
+	help
+	  Enable F2FS-specific I/O monitoring in addition to the generic
+	  block layer monitoring. Say Y if the data partition uses F2FS.

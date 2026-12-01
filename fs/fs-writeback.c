@@ -30,6 +30,9 @@
 #include <linux/device.h>
 #include <linux/memcontrol.h>
 #include "internal.h"
+#ifdef CONFIG_IOMONITOR
+#include <linux/iomonitor/iomonitor.h>
+#endif
 
 /*
  * 4MB minimal write chunk size
@@ -2039,6 +2042,9 @@ void wb_workfn(struct work_struct *work)
 						    WB_REASON_FORKER_THREAD);
 		trace_writeback_pages_written(pages_written);
 	}
+#ifdef CONFIG_IOMONITOR
+	iomonitor_update_fs_stats(FS_DIRTY_PAGES, pages_written);
+#endif
 
 	if (!list_empty(&wb->work_list))
 		wb_wakeup(wb);

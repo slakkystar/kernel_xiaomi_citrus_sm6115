@@ -32,6 +32,9 @@
 #ifdef CONFIG_OPLUS_HEALTHINFO
 #include <soc/oplus/healthinfo.h>
 #endif
+#ifdef CONFIG_IOMONITOR
+#include <linux/iomonitor/iomonitor.h>
+#endif
 
 #include "walt.h"
 
@@ -1061,6 +1064,9 @@ update_stats_enqueue_sleeper(struct cfs_rq *cfs_rq, struct sched_entity *se)
 				trace_sched_stat_iowait(tsk, delta);
 #ifdef CONFIG_OPLUS_HEALTHINFO
 				ohm_schedstats_record(OHM_SCHED_IOWAIT, tsk, (delta >> 20));
+#endif
+#ifdef CONFIG_IOMONITOR
+				iomonitor_record_iowait(tsk, (delta >> 20));
 #endif
 			}
 #ifdef CONFIG_OPLUS_HEALTHINFO

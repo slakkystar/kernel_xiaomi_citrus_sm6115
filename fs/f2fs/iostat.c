@@ -12,6 +12,9 @@
 
 #include "f2fs.h"
 #include "iostat.h"
+#ifdef CONFIG_IOMONITOR
+#include <linux/iomonitor/iomonitor.h>
+#endif
 #include <trace/events/f2fs.h>
 
 #define NUM_PREALLOC_IOSTAT_CTXS	128
@@ -165,6 +168,12 @@ void f2fs_update_iostat(struct f2fs_sb_info *sbi,
 
 	spin_lock(&sbi->iostat_lock);
 	sbi->rw_iostat[type] += io_bytes;
+#ifdef CONFIG_IOMONITOR
+	if (type == FS_GC_DATA_IO || type == FS_GC_NODE_IO)
+		iomonitor_update_fs_stats(FS_GC_OPT, 1);
+	else if (type == FS_DISCARD)
+		iomonitor_update_fs_stats(FS_DISCARD_OPT, 1);
+#endif
 
 	if (type == APP_WRITE_IO || type == APP_DIRECT_IO)
 		sbi->rw_iostat[APP_BUFFERED_IO] =
