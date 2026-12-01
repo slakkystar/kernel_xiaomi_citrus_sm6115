@@ -23,6 +23,9 @@
 #include "sched.h"
 
 #include <trace/events/sched.h>
+#ifdef CONFIG_OPLUS_FEATURE_GAME_OPT
+#include "../../drivers/soc/oplus/game_opt/game_ctrl.h"
+#endif
 #ifdef CONFIG_OPLUS_FEATURE_SCHED_ASSIST
 #include <linux/sched_assist/sched_assist_common.h>
 #include <linux/special_opt/special_opt.h>
@@ -943,6 +946,9 @@ static void update_curr(struct cfs_rq *cfs_rq)
 	if (entity_is_task(curr)) {
 		struct task_struct *curtask = task_of(curr);
 
+#ifdef CONFIG_OPLUS_FEATURE_GAME_OPT
+		g_update_task_runtime(curtask, delta_exec);
+#endif
 		trace_sched_stat_runtime(curtask, delta_exec, curr->vruntime);
 #if IS_ENABLED(CONFIG_OPLUS_FEATURE_CPU_JANKINFO)
 		jankinfo_tasktrack_update_time(curtask, TRACE_RUNNING, delta_exec);
@@ -1112,6 +1118,9 @@ update_stats_enqueue_sleeper(struct cfs_rq *cfs_rq, struct sched_entity *se)
 #endif
 #ifdef CONFIG_OPLUS_JANK_INFO
 			update_jank_trace_info(tsk, JANK_TRACE_DSTATE, 0, delta);
+#endif
+#ifdef CONFIG_OPLUS_FEATURE_GAME_OPT
+			g_sched_stat_blocked(tsk, delta);
 #endif
 
 			trace_sched_stat_blocked(tsk, delta);

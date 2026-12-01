@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# Copyright (C) 2022 Oplus. All rights reserved.
+
+config OPLUS_FEATURE_GAME_OPT
+	bool "Oplus game optimization"
+	depends on OPLUS_KERNEL && CPU_FREQ && SCHED_WALT
+	select STACKTRACE
+	default n
+	help
+	  Enable the Oplus game optimization driver. It exposes
+	  /proc/game_opt/ nodes for per-game CPU frequency limits, CPU
+	  load, heavy-task utilization, render-thread wakeup statistics
+	  and D-state stack dumping.
