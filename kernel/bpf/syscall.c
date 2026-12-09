@@ -4380,6 +4380,58 @@ out_prog_put:
 	return ret;
 }
 
+static void bpf_debug_log_failure(int cmd, const union bpf_attr *attr, int err)
+{
+	switch (cmd) {
+	case BPF_PROG_LOAD:
+		pr_err("BPF: cmd=PROG_LOAD err=%d comm=%s name=%.16s type=%u insn_cnt=%u expected_attach_type=%u attach_btf_id=%u prog_flags=0x%x log_level=%u log_size=%u prog_btf_fd=%u\n",
+		       err, current->comm, attr->prog_name, attr->prog_type,
+		       attr->insn_cnt, attr->expected_attach_type,
+		       attr->attach_btf_id, attr->prog_flags,
+		       attr->log_level, attr->log_size, attr->prog_btf_fd);
+		break;
+	case BPF_MAP_CREATE:
+		pr_err("BPF: cmd=MAP_CREATE err=%d comm=%s name=%.16s type=%u key_size=%u value_size=%u max_entries=%u map_flags=0x%x btf_fd=%u btf_key=%u btf_value=%u\n",
+		       err, current->comm, attr->map_name, attr->map_type,
+		       attr->key_size, attr->value_size, attr->max_entries,
+		       attr->map_flags, attr->btf_fd, attr->btf_key_type_id,
+		       attr->btf_value_type_id);
+		break;
+	case BPF_BTF_LOAD:
+		pr_err("BPF: cmd=BTF_LOAD err=%d comm=%s btf_size=%u btf_log_level=%u\n",
+		       err, current->comm, attr->btf_size,
+		       attr->btf_log_level);
+		break;
+	case BPF_OBJ_PIN:
+	case BPF_OBJ_GET:
+		pr_err("BPF: cmd=%s err=%d comm=%s bpf_fd=%u\n",
+		       cmd == BPF_OBJ_PIN ? "OBJ_PIN" : "OBJ_GET",
+		       err, current->comm, attr->bpf_fd);
+		break;
+	case BPF_PROG_ATTACH:
+	case BPF_PROG_DETACH:
+		pr_err("BPF: cmd=%s err=%d comm=%s target_fd=%u attach_bpf_fd=%u attach_type=%u\n",
+		       cmd == BPF_PROG_ATTACH ? "PROG_ATTACH" : "PROG_DETACH",
+		       err, current->comm, attr->target_fd,
+		       attr->attach_bpf_fd, attr->attach_type);
+		break;
+	case BPF_LINK_CREATE:
+		pr_err("BPF: cmd=LINK_CREATE err=%d comm=%s prog_fd=%u target_fd=%u attach_type=%u\n",
+		       err, current->comm, attr->link_create.prog_fd,
+		       attr->link_create.target_fd,
+		       attr->link_create.attach_type);
+		break;
+	case BPF_PROG_QUERY:
+		pr_err("BPF: cmd=PROG_QUERY err=%d comm=%s target_fd=%u attach_type=%u\n",
+		       err, current->comm, attr->target_fd,
+		       attr->attach_type);
+		break;
+	default:
+		pr_err("BPF: cmd=%d err=%d comm=%s\n", cmd, err, current->comm);
+		break;
+	}
+}
+
 SYSCALL_DEFINE3(bpf, int, cmd, union bpf_attr __user *, uattr, unsigned int, size)
 {
 	union bpf_attr attr;
@@ -4401,8 +4453,10 @@ SYSCALL_DEFINE3(bpf, int, cmd, union bpf_attr __user *, uattr, unsigned int, siz
 	trace_android_vh_check_bpf_syscall(cmd, &attr, size);
 
 	err = security_bpf(cmd, &attr, size);
-	if (err < 0)
+	if (err < 0) {
+		bpf_debug_log_failure(cmd, &attr, err);
 		return err;
+	}
 
 	switch (cmd) {
 	case BPF_MAP_CREATE:
@@ -4522,6 +4576,9 @@ SYSCALL_DEFINE3(bpf, int, cmd, union bpf_attr __user *, uattr, unsigned int, siz
 		err = -EINVAL;
 		break;
 	}
+
+	if (err < 0)
+		bpf_debug_log_failure(cmd, &attr, err);
 
 	return err;
 }

@@ -302,7 +302,7 @@ static void bpf_vlog_reset(struct bpf_verifier_log *log, u32 new_pos)
 {
 	char zero = 0;
 
-	if (!bpf_verifier_log_needed(log))
+	if (!bpf_verifier_log_needed(log) || log->level == BPF_LOG_KERNEL)
 		return;
 
 	log->len_used = new_pos;
@@ -12860,6 +12860,12 @@ int bpf_check(struct bpf_prog **prog, union bpf_attr *attr,
 		return -ENOMEM;
 	log = &env->log;
 
+	if (!attr->log_level && !attr->log_buf && !attr->log_size) {
+		log->level = BPF_LOG_KERNEL;
+		log->ubuf = NULL;
+		log->len_total = BPF_VERIFIER_TMP_LOG_SIZE;
+	}
+
 	len = (*prog)->len;
 	env->insn_aux_data =
 		vzalloc(array_size(sizeof(struct bpf_insn_aux_data), len));
@@ -13004,7 +13010,7 @@ skip_full_check:
 	// log to be a rotating log by default
 	//if (log->level && bpf_verifier_log_full(log))
 	//	ret = -ENOSPC;
-	if (log->level && !log->ubuf) {
+	if (log->level && log->level != BPF_LOG_KERNEL && !log->ubuf) {
 		ret = -EFAULT;
 		goto err_release_maps;
 	}
@@ -13051,6 +13057,9 @@ skip_full_check:
 	adjust_btf_func(env);
 
 err_release_maps:
+	if (ret)
+		pr_err("BPF: verifier failed prog=%.16s type=%d ret=%d\n",
+		       env->prog->aux->name, env->prog->type, ret);
 	if (!env->prog->aux->used_maps)
 		/* if we didn't copy map pointers into bpf_prog_info, release
 		 * them now. Otherwise free_used_maps() will release them.
