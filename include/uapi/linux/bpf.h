@@ -206,7 +206,8 @@ enum bpf_prog_type {
 	BPF_PROG_TYPE_EXT,
 	BPF_PROG_TYPE_LSM,
 	BPF_PROG_TYPE_SK_LOOKUP,
-	BPF_PROG_TYPE_FUSE,
+	BPF_PROG_TYPE_SYSCALL,
+	BPF_PROG_TYPE_FUSE = 33,
 };
 
 enum bpf_attach_type {
