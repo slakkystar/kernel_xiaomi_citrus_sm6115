@@ -5093,7 +5093,7 @@ skip_type_check:
 		}
 
 		str_ptr = (char *)(long)(map_addr);
-		if (!strnchr(str_ptr + map_off, map->value_size - map_off, 0)) {
+		if (!memchr(str_ptr + map_off, 0, map->value_size - map_off)) {
 			verbose(env, "string is not zero-terminated\n");
 			return -EINVAL;
 		}
