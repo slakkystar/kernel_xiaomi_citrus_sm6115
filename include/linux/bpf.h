@@ -303,6 +303,9 @@ enum bpf_arg_type {
 	ARG_CONST_ALLOC_SIZE_OR_ZERO,	/* number of allocated bytes requested */
 	ARG_PTR_TO_BTF_ID_SOCK_COMMON,	/* pointer to in-kernel sock_common or bpf-mirrored bpf_sock */
 	ARG_PTR_TO_PERCPU_BTF_ID,	/* pointer to in-kernel percpu type */
+	ARG_PTR_TO_FUNC,
+	ARG_PTR_TO_STACK,
+	ARG_PTR_TO_STACK_OR_NULL,
 	ARG_PTR_TO_CONST_STR,		/* pointer to a null terminated read-only string */
 	__BPF_ARG_TYPE_MAX,
 };
@@ -362,6 +365,8 @@ struct bpf_func_proto {
  */
 struct bpf_context;
 
+typedef u64 (*bpf_callback_t)(u64, u64, u64, u64, u64);
+
 enum bpf_access_type {
 	BPF_READ = 1,
 	BPF_WRITE = 2
@@ -420,6 +425,7 @@ enum bpf_reg_type {
 	PTR_TO_RDWR_BUF,	 /* reg points to a read/write buffer */
 	PTR_TO_RDWR_BUF_OR_NULL, /* reg points to a read/write buffer or NULL */
 	PTR_TO_PERCPU_BTF_ID,	 /* reg points to a percpu kernel variable */
+	PTR_TO_FUNC,
 };
 
 /* The information passed from prog-specific *_is_valid_access
@@ -441,6 +447,12 @@ static inline void
 bpf_ctx_record_field_size(struct bpf_insn_access_aux *aux, u32 size)
 {
 	aux->ctx_field_size = size;
+}
+
+static inline bool bpf_pseudo_func(const struct bpf_insn *insn)
+{
+	return insn->code == (BPF_LD | BPF_IMM | BPF_DW) &&
+	       insn->src_reg == BPF_PSEUDO_FUNC;
 }
 
 struct bpf_prog_ops {
@@ -1004,6 +1016,11 @@ struct bpf_array {
 };
 
 #define BPF_COMPLEXITY_LIMIT_INSNS      1000000 /* yes. 1M insns */
+
+enum {
+	BPF_MAX_LOOPS = 8 * 1024 * 1024,
+};
+
 #define MAX_TAIL_CALL_CNT 32
 
 #define BPF_F_ACCESS_MASK	(BPF_F_RDONLY |		\
@@ -1936,6 +1953,7 @@ extern const struct bpf_func_proto bpf_strtol_proto;
 extern const struct bpf_func_proto bpf_strtoul_proto;
 extern const struct bpf_func_proto bpf_tcp_sock_proto;
 extern const struct bpf_func_proto bpf_jiffies64_proto;
+extern const struct bpf_func_proto bpf_loop_proto;
 extern const struct bpf_func_proto bpf_get_ns_current_pid_tgid_proto;
 extern const struct bpf_func_proto bpf_event_output_data_proto;
 extern const struct bpf_func_proto bpf_ringbuf_output_proto;
