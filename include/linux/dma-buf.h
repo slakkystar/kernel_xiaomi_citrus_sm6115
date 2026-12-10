@@ -604,6 +604,8 @@ void *dma_buf_vmap(struct dma_buf *);
 void dma_buf_vunmap(struct dma_buf *, void *vaddr);
 int dma_buf_get_flags(struct dma_buf *dma_buf, unsigned long *flags);
 int dma_buf_get_uuid(struct dma_buf *dma_buf, uuid_t *uuid);
+struct dma_buf *dma_buf_iter_begin(void);
+struct dma_buf *dma_buf_iter_next(struct dma_buf *dmabuf);
 
 /**
  * dma_buf_set_destructor - set the dma-buf's destructor
