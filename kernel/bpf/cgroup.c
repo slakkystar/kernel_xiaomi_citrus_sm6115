@@ -9,6 +9,8 @@
 #include <linux/atomic.h>
 #include <linux/cgroup.h>
 #include <linux/filter.h>
+#include <linux/percpu.h>
+#include <linux/preempt.h>
 #include <linux/slab.h>
 #include <linux/sysctl.h>
 #include <linux/string.h>
@@ -21,6 +23,42 @@
 
 DEFINE_STATIC_KEY_ARRAY_FALSE(cgroup_bpf_enabled_key, MAX_BPF_ATTACH_TYPE);
 EXPORT_SYMBOL(cgroup_bpf_enabled_key);
+
+static DEFINE_PER_CPU(struct bpf_sockopt_kern *, bpf_sockopt_ctx);
+
+BPF_CALL_1(bpf_set_retval, int, retval)
+{
+	struct bpf_sockopt_kern *ctx = this_cpu_read(bpf_sockopt_ctx);
+
+	if (!ctx)
+		return -EINVAL;
+
+	ctx->retval = retval;
+	return 0;
+}
+
+static const struct bpf_func_proto bpf_set_retval_proto = {
+	.func		= bpf_set_retval,
+	.gpl_only	= false,
+	.ret_type	= RET_INTEGER,
+	.arg1_type	= ARG_ANYTHING,
+};
+
+static int bpf_prog_run_sockopt(struct bpf_prog_array *array,
+				struct bpf_sockopt_kern *ctx)
+{
+	struct bpf_sockopt_kern *old_ctx;
+	int ret;
+
+	migrate_disable();
+	old_ctx = this_cpu_read(bpf_sockopt_ctx);
+	this_cpu_write(bpf_sockopt_ctx, ctx);
+	ret = BPF_PROG_RUN_ARRAY(array, ctx, BPF_PROG_RUN);
+	this_cpu_write(bpf_sockopt_ctx, old_ctx);
+	migrate_enable();
+
+	return ret;
+}
 
 void cgroup_bpf_offline(struct cgroup *cgrp)
 {
@@ -1437,9 +1475,14 @@ int __cgroup_bpf_run_filter_setsockopt(struct sock *sk, int *level,
 	}
 
 	lock_sock(sk);
-	ret = BPF_PROG_RUN_ARRAY(cgrp->bpf.effective[BPF_CGROUP_SETSOCKOPT],
-				 &ctx, BPF_PROG_RUN);
+	ret = bpf_prog_run_sockopt(cgrp->bpf.effective[BPF_CGROUP_SETSOCKOPT],
+				   &ctx);
 	release_sock(sk);
+
+	if (ctx.retval) {
+		ret = ctx.retval;
+		goto out;
+	}
 
 	if (!ret) {
 		ret = -EPERM;
@@ -1547,8 +1590,8 @@ int __cgroup_bpf_run_filter_getsockopt(struct sock *sk, int level,
 	}
 
 	lock_sock(sk);
-	ret = BPF_PROG_RUN_ARRAY(cgrp->bpf.effective[BPF_CGROUP_GETSOCKOPT],
-				 &ctx, BPF_PROG_RUN);
+	ret = bpf_prog_run_sockopt(cgrp->bpf.effective[BPF_CGROUP_GETSOCKOPT],
+				   &ctx);
 	release_sock(sk);
 
 	if (!ret) {
@@ -1557,14 +1600,6 @@ int __cgroup_bpf_run_filter_getsockopt(struct sock *sk, int level,
 	}
 
 	if (optval && (ctx.optlen > max_optlen || ctx.optlen < 0)) {
-		ret = -EFAULT;
-		goto out;
-	}
-
-	/* BPF programs only allowed to set retval to 0, not some
-	 * arbitrary value.
-	 */
-	if (ctx.retval != 0 && ctx.retval != retval) {
 		ret = -EFAULT;
 		goto out;
 	}
@@ -1611,18 +1646,12 @@ int __cgroup_bpf_run_filter_getsockopt_kern(struct sock *sk, int level,
 	 * be called if that data shouldn't be "exported".
 	 */
 
-	ret = BPF_PROG_RUN_ARRAY(cgrp->bpf.effective[BPF_CGROUP_GETSOCKOPT],
-				 &ctx, BPF_PROG_RUN);
+	ret = bpf_prog_run_sockopt(cgrp->bpf.effective[BPF_CGROUP_GETSOCKOPT],
+				   &ctx);
 	if (!ret)
 		return -EPERM;
 
 	if (ctx.optlen > *optlen)
-		return -EFAULT;
-
-	/* BPF programs only allowed to set retval to 0, not some
-	 * arbitrary value.
-	 */
-	if (ctx.retval != 0 && ctx.retval != retval)
 		return -EFAULT;
 
 	/* BPF programs can shrink the buffer, export the modifications.
@@ -1915,6 +1944,8 @@ cg_sockopt_func_proto(enum bpf_func_id func_id, const struct bpf_prog *prog)
 	case BPF_FUNC_tcp_sock:
 		return &bpf_tcp_sock_proto;
 #endif
+	case BPF_FUNC_set_retval:
+		return &bpf_set_retval_proto;
 	default:
 		return cgroup_base_func_proto(func_id, prog);
 	}
