@@ -26,6 +26,7 @@
 
 struct bpf_verifier_env;
 struct bpf_verifier_log;
+struct bpf_func_state;
 struct perf_event;
 struct bpf_prog;
 struct bpf_prog_aux;
@@ -33,6 +34,9 @@ struct bpf_map;
 struct sock;
 struct seq_file;
 struct btf;
+
+typedef u64 (*bpf_callback_t)(u64, u64, u64, u64, u64);
+
 struct btf_type;
 struct exception_table_entry;
 struct seq_operations;
@@ -131,6 +135,13 @@ struct bpf_map_ops {
 	 */
 	bool (*map_meta_equal)(const struct bpf_map *meta0,
 			       const struct bpf_map *meta1);
+
+	int (*map_set_for_each_callback_args)(struct bpf_verifier_env *env,
+					      struct bpf_func_state *caller,
+					      struct bpf_func_state *callee);
+	long (*map_for_each_callback)(struct bpf_map *map,
+				     bpf_callback_t callback_fn,
+				     void *callback_ctx, u64 flags);
 
 	/* BTF name and id of struct allocated by map_alloc */
 	const char * const map_btf_name;
@@ -364,8 +375,6 @@ struct bpf_func_proto {
  * For socket filters: 'struct bpf_context *' == 'struct sk_buff *'
  */
 struct bpf_context;
-
-typedef u64 (*bpf_callback_t)(u64, u64, u64, u64, u64);
 
 enum bpf_access_type {
 	BPF_READ = 1,
@@ -1443,6 +1452,10 @@ void bpf_iter_map_show_fdinfo(const struct bpf_iter_aux_info *aux,
 int bpf_iter_map_fill_link_info(const struct bpf_iter_aux_info *aux,
 				struct bpf_link_info *info);
 
+int map_set_for_each_callback_args(struct bpf_verifier_env *env,
+				   struct bpf_func_state *caller,
+				   struct bpf_func_state *callee);
+
 int bpf_percpu_hash_copy(struct bpf_map *map, void *key, void *value);
 int bpf_percpu_array_copy(struct bpf_map *map, void *key, void *value);
 int bpf_percpu_hash_update(struct bpf_map *map, void *key, void *value,
@@ -1963,6 +1976,7 @@ extern const struct bpf_func_proto bpf_strtol_proto;
 extern const struct bpf_func_proto bpf_strtoul_proto;
 extern const struct bpf_func_proto bpf_tcp_sock_proto;
 extern const struct bpf_func_proto bpf_jiffies64_proto;
+extern const struct bpf_func_proto bpf_for_each_map_elem_proto;
 extern const struct bpf_func_proto bpf_loop_proto;
 extern const struct bpf_func_proto bpf_get_ns_current_pid_tgid_proto;
 extern const struct bpf_func_proto bpf_event_output_data_proto;
